@@ -5,8 +5,6 @@ import com.kd.etl.designer.dto.SparkSubmitJobRequest;
 import com.kd.etl.designer.service.ETLService;
 import com.kd.etl.designer.service.ETLSubmitService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,16 +19,13 @@ import java.io.IOException;
 @RequestMapping("/etl")
 public class ETLController {
 
-    private final OllamaChatModel chatModel;
-    private final ChatClient client;
     private final ETLService etlService;
     private final ETLSubmitService etlSubmitService;
 
     @Autowired
-    public ETLController(OllamaChatModel chatModel, ChatClient.Builder chatClientBuilder, ETLService etlService,
+    public ETLController(ETLService etlService,
                          ETLSubmitService etlSubmitService) {
-        this.chatModel = chatModel;
-        this.client = chatClientBuilder.build();
+
         this.etlService = etlService;
         this.etlSubmitService = etlSubmitService;
     }

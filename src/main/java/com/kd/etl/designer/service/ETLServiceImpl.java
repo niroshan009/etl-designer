@@ -3,8 +3,11 @@ package com.kd.etl.designer.service;
 import com.kd.etl.designer.config.ETLProperties;
 import com.kd.etl.designer.config.PromptRegistry;
 import com.kd.etl.designer.dto.*;
+import com.kd.etl.designer.entity.ETL;
+import com.kd.etl.designer.mapper.ETLRequestMapper;
 import com.kd.etl.designer.model.ETLGraph;
 import com.kd.etl.designer.model.ETLVertex;
+import com.kd.etl.designer.repository.ETLRepository;
 import com.kd.etl.designer.utility.GraphSortUtility;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -41,15 +44,17 @@ public class ETLServiceImpl implements ETLService {
     private final PromptRegistry promptRegistry;
     private final Executor executor;
     private final ETLProperties etlProperties;
+    private final ETLRepository etlRepository;
 
     @Autowired
     public ETLServiceImpl(OllamaChatModel chatModel, ChatClient.Builder chatClientBuilder,
-                          PromptRegistry promptRegistry, Executor executor,ETLProperties etlProperties) {
+                          PromptRegistry promptRegistry, Executor executor,ETLProperties etlProperties, ETLRepository etlRepository) {
         this.chatModel = chatModel;
         this.client = chatClientBuilder.build();
         this.promptRegistry = promptRegistry;
         this.executor = executor;
         this.etlProperties = etlProperties;
+        this.etlRepository = etlRepository;
     }
 
     @Override
@@ -62,7 +67,9 @@ public class ETLServiceImpl implements ETLService {
         log.info("edges size {}", edges.size());
         log.info("generating script {}", scriptName);
 
+        ETL etlDesign = ETLRequestMapper.INSTANCE.etlRequestToEtl(etlRequest);
 
+        etlRepository.save(etlDesign);
 
         List<Message> userMessages = new ArrayList<>();
         userMessages.add(new UserMessage("Set below configuration for spark job"));
